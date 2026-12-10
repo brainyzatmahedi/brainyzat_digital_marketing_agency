@@ -94,6 +94,8 @@ export function startScrollDirector() {
   });
 
   ready = true;
+  const layoutObserver = new ResizeObserver(scheduleRefresh);
+  layoutObserver.observe(document.body);
   ScrollTrigger.addEventListener("refresh", onRefresh);
   window.addEventListener("scroll", scheduleScroll, { passive: true });
   mobile.addEventListener("change", syncScroll);
@@ -104,6 +106,7 @@ export function startScrollDirector() {
 
   return () => {
     ready = false;
+    layoutObserver.disconnect();
     ScrollTrigger.removeEventListener("refresh", onRefresh);
     window.removeEventListener("scroll", scheduleScroll);
     mobile.removeEventListener("change", syncScroll);

@@ -76,12 +76,14 @@ html:has(.mobile-menu[open]) {
   z-index: 10;
   top: 0;
   border: 1px solid transparent;
+  background: rgb(7 6 26 / 90%);
   transition:
     background-color 180ms ease,
     border-color 180ms ease;
 }
 
 .site-header.glass {
+  background: rgb(7 6 26 / 90%);
   border-color: var(--glass-border);
 }
 
@@ -102,11 +104,13 @@ html:has(.mobile-menu[open]) {
 }
 .wordmark {
   display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-size: 1.375rem;
 }
 .wordmark img {
-  width: 9rem;
-  height: 3rem;
+  width: 2rem;
+  height: 2rem;
   object-fit: contain;
 }
 
@@ -268,6 +272,7 @@ html:has(.mobile-menu[open]) {
 .site-footer {
   padding-block: 3rem;
   border-top: 1px solid var(--glass-border);
+  background: var(--bg);
 }
 .footer-grid {
   display: grid;

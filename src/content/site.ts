@@ -4,16 +4,29 @@ export const tagline =
 export const ctaLabel = "Let's Talk";
 
 export const navItems = [
-  { label: "Services", href: "#capabilities" },
+  { label: "Services", href: "https://brainyzat.com/services/" },
   { label: "About", href: "#about" },
-  { label: "Blog", href: "https://brainyzat.com/blog/" },
+  { label: "Blog", href: "#blog" },
   { label: "Contact", href: "#contact" },
 ];
 
 export const contact = {
   phone: "+8801912-506600",
   address: "T-135/B, Gulshan Badda Link Road, Dhaka-1212",
-  email: "hello@example.com", // TODO confirm with client
+  email: "info@brainyzat.com",
+};
+
+export const shellCopy = {
+  skip: "Skip to content",
+  brandHome: "BrainyZat home",
+  navigation: "Navigation",
+  navigationLabel: "Main navigation",
+  menu: "Menu",
+  close: "Close",
+  office: "Office",
+  contact: "Contact",
+  social: "Social",
+  legal: "Legal",
 };
 
 export const socialLinks = [

@@ -5,10 +5,11 @@ import { SceneBackground } from "@/components/canvas/SceneBackground";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
-import { brandName, tagline } from "@/content/site";
+import { brandName, shellCopy, tagline } from "@/content/site";
 import { findBrandLogo } from "@/lib/brand";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import "./home.css";
 
 const inter = localFont({
   src: "./fonts/Inter.woff2",
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SceneBackground />
         <a href="#main-content" className="skip-link">
-          Skip to content
+          {shellCopy.skip}
         </a>
         <SmoothScrollProvider>
           <Header logo={logo} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ctaLabel, navItems } from "@/content/site";
+import { ctaLabel, navItems, shellCopy } from "@/content/site";
 import { Button } from "./ui/Button";
 import { Container } from "./ui/Container";
 import { Wordmark } from "./Wordmark";
@@ -49,7 +49,7 @@ export function Header({ logo }: { logo: string | null }) {
     <header className={scrolled ? "site-header glass" : "site-header"}>
       <Container className="header-row">
         <Wordmark logo={logo} />
-        <nav className="desktop-nav" aria-label="Main navigation">
+        <nav className="desktop-nav" aria-label={shellCopy.navigationLabel}>
           {navItems.map(({ label, href }) => (
             <a key={label} href={href}>
               {label}
@@ -64,7 +64,7 @@ export function Header({ logo }: { logo: string | null }) {
           aria-controls="mobile-menu"
           onClick={() => menu.current?.showModal()}
         >
-          Menu
+          {shellCopy.menu}
         </Button>
       </Container>
       <dialog
@@ -76,12 +76,12 @@ export function Header({ logo }: { logo: string | null }) {
         aria-labelledby="menu-title"
       >
         <div className="menu-heading">
-          <h2 id="menu-title">Navigation</h2>
+          <h2 id="menu-title">{shellCopy.navigation}</h2>
           <Button variant="ghost" onClick={closeMenu}>
-            Close
+            {shellCopy.close}
           </Button>
         </div>
-        <nav aria-label="Main navigation">
+        <nav aria-label={shellCopy.navigationLabel}>
           {navItems.map(({ label, href }) => (
             <a key={label} href={href} onClick={closeMenu}>
               {label}
