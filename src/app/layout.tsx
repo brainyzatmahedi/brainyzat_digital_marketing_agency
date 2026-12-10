@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import type { ReactNode } from "react";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { brandName, tagline } from "@/content/site";
+import { findBrandLogo } from "@/lib/brand";
+import "lenis/dist/lenis.css";
+import "./globals.css";
+
+const inter = localFont({
+  src: "./fonts/Inter.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+});
+const sora = localFont({
+  src: "./fonts/Sora.woff2",
+  variable: "--font-sora",
+  weight: "100 800",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: brandName,
+  description: tagline,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const logo = findBrandLogo();
+
+  return (
+    <html lang="en" className={`${inter.variable} ${sora.variable}`}>
+      <body>
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <SmoothScrollProvider>
+          <Header logo={logo} />
+          {children}
+          <Footer logo={logo} />
+        </SmoothScrollProvider>
+      </body>
+    </html>
+  );
+}

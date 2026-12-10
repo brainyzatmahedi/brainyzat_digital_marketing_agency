@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #07061a;
+  --bg-2: #0d0b2e;
+  --text: #f3f1ff;
+  --muted: #a9a5c9;
+  --violet: #6d4bff;
+  --magenta: #c04bff;
+  --blue: #2f6bff;
+  --teal: #22d3c5;
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --type-body: clamp(1rem, 0.95rem + 0.25vw, 1.1875rem);
+  --type-section: clamp(2.25rem, 1.25rem + 4vw, 5.5rem);
+  --type-hero: clamp(3rem, 1rem + 7vw, 8rem);
+  --header-height: 4.5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    var(--type-body)/1.6 var(--font-inter),
+    sans-serif;
+}
+
+h1,
+h2,
+.wordmark {
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 4px;
+}
+
+html {
+  scroll-padding-top: var(--header-height);
+}
+html:has(.mobile-menu[open]) {
+  overflow: hidden;
+}
+
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  backdrop-filter: blur(16px);
+}
+
+.container-shell {
+  width: min(100% - clamp(2rem, 8vw, 8rem), 80rem);
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 30;
+  inset: 0.75rem auto auto 0.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-2);
+  border-radius: 0.5rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  border: 1px solid transparent;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.site-header.glass {
+  border-color: var(--glass-border);
+}
+
+.header-row,
+.desktop-nav,
+.menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.75rem, 2vw, 2rem);
+}
+
+.header-row {
+  min-height: calc(var(--header-height) - 2px);
+}
+.desktop-nav {
+  display: none;
+}
+.wordmark {
+  display: inline-flex;
+  font-size: 1.375rem;
+}
+.wordmark img {
+  width: 9rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: #5635dc;
+}
+.button--primary:hover {
+  background: #6945f0;
+}
+.button--ghost {
+  border-color: var(--glass-border);
+}
+.button--ghost:hover {
+  background: var(--glass-bg);
+}
+
+.mobile-menu {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.5rem;
+  background: var(--bg-2);
+  color: var(--text);
+}
+
+.mobile-menu::backdrop {
+  background: rgb(7 6 26 / 75%);
+}
+.mobile-menu nav {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.scene {
+  display: grid;
+  align-items: center;
+  padding-block: 4rem;
+  background: linear-gradient(135deg, var(--bg), var(--bg-2));
+}
+
+.scene:nth-child(even) {
+  background: var(--bg-2);
+}
+.scene h1,
+.scene h2 {
+  max-width: 16ch;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.scene h1 {
+  font-size: var(--type-hero);
+}
+.scene h2 {
+  font-size: var(--type-section);
+}
+.scene p {
+  max-width: 55ch;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.site-footer {
+  padding-block: 3rem;
+  border-top: 1px solid var(--glass-border);
+}
+.footer-grid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.footer-grid h2 {
+  margin-bottom: 0.5rem;
+}
+.footer-grid a {
+  display: table;
+  min-height: 24px;
+}
+.footer-grid address {
+  font-style: normal;
+}
+.footer-grid address,
+.footer-grid p {
+  color: var(--muted);
+}
+.desktop-nav a:hover,
+.mobile-menu a:hover,
+.footer-grid a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .desktop-nav {
+    display: flex;
+  }
+  .menu-toggle {
+    display: none;
+  }
+  .footer-grid {
+    grid-template-columns: 2fr 1.3fr 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
