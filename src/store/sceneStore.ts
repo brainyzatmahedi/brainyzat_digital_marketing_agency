@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { Capabilities, Quality } from "@/lib/capabilities";
 import { sceneMap, type SceneId } from "@/content/sceneMap";
 import type { ServiceSlug } from "@/content/services";
+import type { EffectsMode, ThemePreset } from "@/content/experience";
 
 export type SceneTarget = {
   theme: { a: string; b: string };
@@ -27,6 +28,15 @@ type SceneState = {
   capabilities: Capabilities | null;
   quality: Quality;
   reducedMotion: boolean;
+  themePreset: ThemePreset;
+  effectsMode: EffectsMode;
+  renderEffectsMode: Exclude<EffectsMode, "off">;
+  motionPaused: boolean;
+  motionFollowsSystem: boolean;
+  experienceReady: boolean;
+  setThemePreset: (themePreset: ThemePreset) => void;
+  setEffectsMode: (effectsMode: EffectsMode) => void;
+  setMotionPaused: (motionPaused: boolean) => void;
   target: SceneTarget;
   current: SceneTarget;
   setTarget: (patch: TargetPatch) => void;
@@ -44,6 +54,21 @@ export const useSceneStore = create<SceneState>()((set) => ({
   capabilities: null,
   quality: "low",
   reducedMotion: false,
+  themePreset: "violet",
+  effectsMode: "full",
+  renderEffectsMode: "full",
+  motionPaused: false,
+  motionFollowsSystem: true,
+  experienceReady: false,
+  setThemePreset: (themePreset) => set({ themePreset }),
+  setEffectsMode: (effectsMode) =>
+    set(
+      effectsMode === "off"
+        ? { effectsMode, hoveredService: null }
+        : { effectsMode, renderEffectsMode: effectsMode },
+    ),
+  setMotionPaused: (motionPaused) =>
+    set({ motionPaused, motionFollowsSystem: false }),
   target: defaultTarget,
   current: {
     ...defaultTarget,

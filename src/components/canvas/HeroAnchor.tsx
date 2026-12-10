@@ -13,12 +13,12 @@ export function HeroAnchor({ children }: { children: ReactNode }) {
     const {
       current: { pose },
       pointer,
-      reducedMotion,
+      motionPaused,
     } = useSceneStore.getState();
     const offset = parallax.current;
     const dt = Math.min(delta, 0.05);
-    offset.x = reducedMotion ? 0 : MathUtils.damp(offset.x, pointer.x, 3.8, dt);
-    offset.y = reducedMotion ? 0 : MathUtils.damp(offset.y, pointer.y, 3.8, dt);
+    offset.x = motionPaused ? 0 : MathUtils.damp(offset.x, pointer.x, 3.8, dt);
+    offset.y = motionPaused ? 0 : MathUtils.damp(offset.y, pointer.y, 3.8, dt);
 
     anchor.current.position.set(
       pose.x + offset.x * 0.12,

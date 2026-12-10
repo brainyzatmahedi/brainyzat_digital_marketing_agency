@@ -37,14 +37,14 @@ export function Bokeh({ canvas }: { canvas: HTMLCanvasElement }) {
   useFrame((_, delta) => {
     if (!mesh.current) return;
     const work = scratch.current;
-    const { current, pointer, reducedMotion } = useSceneStore.getState();
+    const { current, pointer, motionPaused } = useSceneStore.getState();
     mesh.current.visible = current.bokehIntensity > 0.002;
     if (!mesh.current.visible) return;
 
     const dt = Math.min(delta, 0.05);
-    work.x = reducedMotion ? 0 : MathUtils.damp(work.x, pointer.x, 3, dt);
-    work.y = reducedMotion ? 0 : MathUtils.damp(work.y, pointer.y, 3, dt);
-    work.time = reducedMotion ? 0 : work.time + dt;
+    work.x = motionPaused ? 0 : MathUtils.damp(work.x, pointer.x, 3, dt);
+    work.y = motionPaused ? 0 : MathUtils.damp(work.y, pointer.y, 3, dt);
+    if (!motionPaused) work.time += dt;
     mesh.current.material.opacity = current.bokehIntensity * 0.57;
     mesh.current.material.color.copy(
       work.tint

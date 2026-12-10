@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { useSceneStore } from "@/store/sceneStore";
 import { HeroScene } from "./HeroScene";
-import { SceneDevPanel } from "./SceneDevPanel";
 import { SceneMetrics } from "./SceneMetrics";
 import { SceneMotion } from "./SceneMotion";
 
@@ -46,9 +45,14 @@ export default function SceneCanvas({
 }: {
   gradient: RefObject<HTMLDivElement | null>;
 }) {
-  const debug = useSearchParams().has("debug");
-  const quality = useSceneStore((state) => state.quality);
-  const reducedMotion = useSceneStore((state) => state.reducedMotion);
+  const searchParams = useSearchParams();
+  const debug =
+    process.env.NODE_ENV === "development" && searchParams.has("debug");
+  const off = useSceneStore((state) => state.effectsMode === "off");
+  const quality = useSceneStore((state) =>
+    state.renderEffectsMode === "lite" ? "low" : state.quality,
+  );
+  const motionPaused = useSceneStore((state) => state.motionPaused);
   const hidden = useSyncExternalStore(
     subscribeVisibility,
     () => document.hidden,
@@ -58,6 +62,7 @@ export default function SceneCanvas({
   useEffect(() => {
     const clamp = (value: number) => Math.max(-1, Math.min(1, value));
     const track = ({ clientX, clientY }: PointerEvent) => {
+      if (useSceneStore.getState().effectsMode === "off") return;
       useSceneStore.setState({
         pointer: {
           x: clamp((clientX / window.innerWidth) * 2 - 1),
@@ -71,26 +76,27 @@ export default function SceneCanvas({
 
   return (
     <>
-      <div className="scene-canvas" aria-hidden="true">
+      <div className="scene-canvas" data-effects-off={off} aria-hidden="true">
         <Canvas
           dpr={quality === "high" ? highDpr : 1}
           gl={gl}
           camera={camera}
-          frameloop={hidden ? "never" : reducedMotion ? "demand" : "always"}
+          frameloop={
+            off || hidden ? "never" : motionPaused ? "demand" : "always"
+          }
         >
           {lighting}
           <SceneMotion gradient={gradient} />
           <HeroScene quality={quality} />
-          {debug && <SceneMetrics output={output} />}
+          {debug && !off && <SceneMetrics output={output} />}
         </Canvas>
       </div>
-      {debug && (
+      {debug && !off && (
         <>
           <Stats className="scene-stats" />
           <div className="scene-metrics" ref={output}>
             Waiting for renderer metrics…
           </div>
-          <SceneDevPanel />
         </>
       )}
     </>

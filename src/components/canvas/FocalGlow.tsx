@@ -13,8 +13,8 @@ export function FocalGlow({ canvas }: { canvas: HTMLCanvasElement }) {
 
   useFrame((_, delta) => {
     if (!sprite.current) return;
-    const { current, reducedMotion } = useSceneStore.getState();
-    clock.current = reducedMotion ? 0 : clock.current + Math.min(delta, 0.05);
+    const { current, motionPaused } = useSceneStore.getState();
+    if (!motionPaused) clock.current += Math.min(delta, 0.05);
     const pulse = Math.sin(clock.current * 1.15);
     sprite.current.scale.setScalar(2.45 + pulse * 0.12);
     sprite.current.material.opacity = 0.66 + pulse * 0.05;

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { useSceneStore } from "@/store/sceneStore";
 import {
   registerScrollTrigger,
   startScrollDirector,
@@ -12,10 +13,14 @@ import {
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const smooth = useSceneStore(
+    (state) => state.experienceReady && !state.motionPaused,
+  );
 
   useEffect(() => startScrollDirector(), [pathname]);
 
   useEffect(() => {
+    if (!smooth) return;
     registerScrollTrigger();
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -48,7 +53,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       motion.removeEventListener("change", syncMotionPreference);
       stop?.();
     };
-  }, []);
+  }, [smooth]);
 
   return children;
 }

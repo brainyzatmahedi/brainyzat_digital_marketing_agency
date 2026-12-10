@@ -1,6 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Color, MathUtils } from "three";
+import { themeBlend, themePresets } from "@/content/experience";
 import { useSceneStore } from "@/store/sceneStore";
 
 export function SceneMotion({
@@ -9,33 +10,49 @@ export function SceneMotion({
   gradient: RefObject<HTMLDivElement | null>;
 }) {
   const invalidate = useThree((state) => state.invalidate);
-  const colors = useMemo(() => {
-    const { theme } = useSceneStore.getState().current;
-    return {
-      a: new Color(theme.a),
-      b: new Color(theme.b),
+  const colors = useMemo(
+    () => ({
+      a: new Color(),
+      b: new Color(),
       goalA: new Color(),
       goalB: new Color(),
-    };
-  }, []);
+      tint: new Color(),
+      blended: new Color(),
+    }),
+    [],
+  );
   const lastTheme = useRef({ a: "", b: "" });
   const lastWrite = useRef(-Infinity);
+  const snapNext = useRef(true);
 
   useEffect(
     () =>
-      useSceneStore.subscribe(({ target }, previous) => {
-        if (target !== previous.target) invalidate();
+      useSceneStore.subscribe((state, previous) => {
+        if (state.effectsMode === "off") {
+          snapNext.current = true;
+          return;
+        }
+        if (
+          state.target !== previous.target ||
+          state.themePreset !== previous.themePreset ||
+          state.motionPaused !== previous.motionPaused ||
+          state.effectsMode !== previous.effectsMode
+        )
+          invalidate();
       }),
     [invalidate],
   );
 
   useFrame(({ camera }, delta) => {
-    const { current, target, reducedMotion } = useSceneStore.getState();
+    const { current, target, motionPaused, themePreset } =
+      useSceneStore.getState();
+    const snap = motionPaused || snapNext.current;
+    snapNext.current = false;
     const dt = Math.min(delta, 0.05);
     const damping = 3.8;
-    const alpha = reducedMotion ? 1 : MathUtils.damp(0, 1, damping, dt);
+    const alpha = snap ? 1 : MathUtils.damp(0, 1, damping, dt);
     const ease = (value: number, goal: number) =>
-      reducedMotion ? goal : MathUtils.damp(value, goal, damping, dt);
+      snap ? goal : MathUtils.damp(value, goal, damping, dt);
 
     current.pose.x = ease(current.pose.x, target.pose.x);
     current.pose.y = ease(current.pose.y, target.pose.y);
@@ -60,17 +77,20 @@ export function SceneMotion({
     }
     colors.a.lerp(colors.goalA, alpha);
     colors.b.lerp(colors.goalB, alpha);
-    current.theme.a = `#${colors.a.getHexString()}`;
-    current.theme.b = `#${colors.b.getHexString()}`;
+    const preset = themePresets[themePreset];
+    current.theme.a = `#${colors.blended.copy(colors.a).lerp(colors.tint.set(preset.a), themeBlend).getHexString()}`;
+    current.theme.b = `#${colors.blended.copy(colors.b).lerp(colors.tint.set(preset.b), themeBlend).getHexString()}`;
 
     const style = gradient.current?.style;
     const now = performance.now();
-    if (!style || (!reducedMotion && now - lastWrite.current < 50)) return;
+    if (!style || (!snap && now - lastWrite.current < 50)) return;
     lastWrite.current = now;
-    if (style.getPropertyValue("--scene-a") !== current.theme.a)
-      style.setProperty("--scene-a", current.theme.a);
-    if (style.getPropertyValue("--scene-b") !== current.theme.b)
-      style.setProperty("--scene-b", current.theme.b);
+    const a = `#${colors.a.getHexString()}`;
+    const b = `#${colors.b.getHexString()}`;
+    if (style.getPropertyValue("--scene-base-a") !== a)
+      style.setProperty("--scene-base-a", a);
+    if (style.getPropertyValue("--scene-base-b") !== b)
+      style.setProperty("--scene-base-b", b);
   }, -2);
 
   return null;

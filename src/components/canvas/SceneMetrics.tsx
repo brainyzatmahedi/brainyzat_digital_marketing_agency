@@ -16,11 +16,11 @@ export function SceneMetrics({
     let lastScene: string | null = null;
 
     function report(time: number) {
-      const { sectionId, progress, current, reducedMotion } =
+      const { sectionId, progress, current, motionPaused } =
         useSceneStore.getState();
       if (
         !output.current ||
-        (!reducedMotion && sectionId === lastScene && time - lastUpdate < 100)
+        (!motionPaused && sectionId === lastScene && time - lastUpdate < 100)
       )
         return;
       lastUpdate = time;
@@ -49,7 +49,7 @@ export function SceneMetrics({
 
     const unsubscribeFrame = addAfterEffect(report);
     const unsubscribeScroll = useSceneStore.subscribe((state, previous) => {
-      if (state.reducedMotion && state.progress !== previous.progress)
+      if (state.motionPaused && state.progress !== previous.progress)
         report(performance.now());
     });
     return () => {

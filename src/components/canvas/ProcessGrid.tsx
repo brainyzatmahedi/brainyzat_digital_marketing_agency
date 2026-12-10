@@ -45,9 +45,9 @@ export function ProcessGrid() {
 
   useFrame((_, delta) => {
     if (!plane.current) return;
-    const { sectionId, reducedMotion } = useSceneStore.getState();
+    const { sectionId, motionPaused } = useSceneStore.getState();
     const target = sectionId?.startsWith("process-") ? 0.27 : 0;
-    strength.current = reducedMotion
+    strength.current = motionPaused
       ? target
       : MathUtils.damp(strength.current, target, 3.8, Math.min(delta, 0.05));
     plane.current.visible = strength.current > 0.002;

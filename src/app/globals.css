@@ -168,6 +168,16 @@ html:has(.mobile-menu[open]) {
 
 .scene-gradient {
   z-index: -1;
+  --scene-a: color-mix(
+    in srgb-linear,
+    var(--scene-base-a, #6d4bff),
+    var(--experience-a, #6d4bff) 35%
+  );
+  --scene-b: color-mix(
+    in srgb-linear,
+    var(--scene-base-b, #9a65ff),
+    var(--experience-b, #9a65ff) 35%
+  );
   background: radial-gradient(
     ellipse at 73% 43%,
     color-mix(in srgb, var(--scene-b, var(--teal)) 15%, var(--bg)),
@@ -180,6 +190,9 @@ html:has(.mobile-menu[open]) {
   z-index: 0;
 }
 
+.scene-canvas[data-effects-off="true"] {
+  visibility: hidden;
+}
 .scene-canvas canvas {
   mask-image: linear-gradient(black 17%, rgb(0 0 0 / 35%) 49%, transparent 79%);
 }

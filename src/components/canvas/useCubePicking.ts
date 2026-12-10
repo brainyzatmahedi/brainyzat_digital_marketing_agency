@@ -130,6 +130,14 @@ export function useCubePicking() {
     );
 
     const unsubscribe = useSceneStore.subscribe((state, previous) => {
+      if (state.effectsMode === "off" && previous.effectsMode !== "off") {
+        controller.mouse =
+          controller.tapStart =
+          controller.tap =
+          controller.tapped =
+            null;
+        document.documentElement.classList.remove("cube-hover");
+      }
       if (state.sectionId !== previous.sectionId) {
         controller.tapStart = controller.tap = controller.tapped = null;
       }

@@ -32,7 +32,7 @@ export function LightRays({ count }: { count: number }) {
     const mesh = rays.current;
     if (!mesh || !group.current) return;
     const work = scratch.current;
-    const { current, reducedMotion } = useSceneStore.getState();
+    const { current, motionPaused } = useSceneStore.getState();
 
     if (work.count !== count) {
       for (let i = 0; i < count; i++) {
@@ -69,9 +69,9 @@ export function LightRays({ count }: { count: number }) {
       work.themeB = b;
     }
 
-    angle.current = reducedMotion
-      ? 0
-      : (angle.current + Math.min(delta, 0.05) * 0.055) % (Math.PI * 2);
+    if (!motionPaused)
+      angle.current =
+        (angle.current + Math.min(delta, 0.05) * 0.055) % (Math.PI * 2);
     group.current.rotation.z = angle.current;
     mesh.material.opacity = current.raysIntensity * 0.78;
     mesh.visible = current.raysIntensity > 0.002;

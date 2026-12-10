@@ -47,7 +47,6 @@ export function IconCluster({
   const art = useRef(new Map<IconSet, HTMLCanvasElement[]>());
   const active = useRef<IconSet | null>(null);
   const flip = useRef<{ to: IconSet; elapsed: number } | null>(null);
-  const fade = useRef(1);
   const time = useRef(0);
   const slots = useRef<Array<ServiceSlug | undefined>>([]);
   const invalidate = useThree((state) => state.invalidate);
@@ -122,7 +121,7 @@ export function IconCluster({
   );
 
   useFrame(({ camera, gl }, delta) => {
-    const { current, reducedMotion, sectionId, focusedService, activeService } =
+    const { current, motionPaused, sectionId, focusedService, activeService } =
       useSceneStore.getState();
     const pillar = getScenePillar(sectionId);
     const prioritized = pillar
@@ -133,12 +132,11 @@ export function IconCluster({
     slots.current.length = count;
     const dt = Math.min(delta, 0.05);
     const quiet = sectionId === "blog" || sectionId === "calm";
-    const clock = reducedMotion ? 0 : (time.current += dt * (quiet ? 0.12 : 1));
+    if (!motionPaused) time.current += dt * (quiet ? 0.12 : 1);
+    const clock = time.current;
 
     if (art.current.has(iconSet)) {
-      if (reducedMotion || active.current === null) {
-        if (reducedMotion && active.current && active.current !== iconSet)
-          fade.current = 0;
+      if (motionPaused || active.current === null) {
         active.current = iconSet;
         flip.current = null;
       } else if (iconSet !== active.current && !flip.current) {
@@ -151,12 +149,6 @@ export function IconCluster({
       flip.current = null;
     }
     if (active.current) current.iconSet = active.current;
-    if (reducedMotion && fade.current < 1) {
-      fade.current = Math.min(1, fade.current + dt / 0.12);
-      if (fade.current < 1) invalidate();
-    } else if (!reducedMotion) {
-      fade.current = 1;
-    }
 
     function mapFor(name: IconSet, index: number) {
       let textures = shared.textures.get(name);
@@ -221,7 +213,6 @@ export function IconCluster({
         material.map = map;
         if (hadMap !== Boolean(map)) material.needsUpdate = true;
       }
-      material.opacity = fade.current;
       icon.visible = Boolean(map);
       if (map && name === pillar) slots.current[i] = items[itemIndex].slug;
     }

@@ -1,3 +1,4 @@
+import { useSearchParams } from "next/navigation";
 import { useSceneStore } from "@/store/sceneStore";
 import type { IconSet } from "@/lib/icons";
 
@@ -5,7 +6,12 @@ const sets: IconSet[] = ["design", "tech", "marketing"];
 const axes = ["x", "y", "z"] as const;
 const colors = ["a", "b"] as const;
 
-export function SceneDevPanel() {
+export function SceneDeveloperControls() {
+  const debug = useSearchParams().has("debug");
+  return debug && <SceneDevPanel />;
+}
+
+function SceneDevPanel() {
   const target = useSceneStore((state) => state.target);
   const setTarget = useSceneStore((state) => state.setTarget);
 
