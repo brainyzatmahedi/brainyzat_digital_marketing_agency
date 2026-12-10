@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import { Group, MathUtils } from "three";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 export function HeroAnchor({ children }: { children: ReactNode }) {
   const anchor = useRef<Group>(null);
@@ -10,11 +10,12 @@ export function HeroAnchor({ children }: { children: ReactNode }) {
 
   useFrame(({ viewport }, delta) => {
     if (!anchor.current || !framing.current) return;
+    const scene = useSceneStore.getState();
+    const motionPaused = isMotionPaused(scene);
     const {
       current: { pose },
       pointer,
-      motionPaused,
-    } = useSceneStore.getState();
+    } = scene;
     const offset = parallax.current;
     const dt = Math.min(delta, 0.05);
     offset.x = motionPaused ? 0 : MathUtils.damp(offset.x, pointer.x, 3.8, dt);

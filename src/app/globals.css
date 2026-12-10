@@ -188,6 +188,16 @@ html:has(.mobile-menu[open]) {
 
 .scene-canvas {
   z-index: 0;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.scene-canvas[data-ready="true"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-canvas {
+    transition: none;
+  }
 }
 
 .scene-canvas[data-effects-off="true"] {

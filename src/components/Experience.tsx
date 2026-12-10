@@ -8,7 +8,7 @@ import {
   type EffectsMode,
   type ThemePreset,
 } from "@/content/experience";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 const themes = Object.keys(themePresets) as ThemePreset[];
 const effects = Object.keys(effectModes) as EffectsMode[];
@@ -19,7 +19,8 @@ export function Experience() {
   const [open, setOpen] = useState(false);
   const theme = useSceneStore((state) => state.themePreset);
   const effect = useSceneStore((state) => state.effectsMode);
-  const motionPaused = useSceneStore((state) => state.motionPaused);
+  const motionPaused = useSceneStore(isMotionPaused);
+  const systemReducedMotion = useSceneStore((state) => state.reducedMotion);
   const setTheme = useSceneStore((state) => state.setThemePreset);
   const setEffect = useSceneStore((state) => state.setEffectsMode);
   const setMotionPaused = useSceneStore((state) => state.setMotionPaused);
@@ -112,7 +113,10 @@ export function Experience() {
           <input
             type="checkbox"
             checked={motionPaused}
-            onChange={(event) => setMotionPaused(event.currentTarget.checked)}
+            aria-disabled={systemReducedMotion || undefined}
+            onChange={(event) => {
+              if (!systemReducedMotion) setMotionPaused(event.currentTarget.checked);
+            }}
           />
           {experienceCopy.motion}
         </label>

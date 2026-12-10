@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { SceneBackground } from "@/components/canvas/SceneBackground";
@@ -31,10 +33,12 @@ const sora = localFont({
 export const metadata: Metadata = {
   title: brandName,
   description: tagline,
+  icons: findBrandLogo() ?? undefined,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const logo = findBrandLogo();
+  const hasHand = existsSync(join(process.cwd(), "public", "models", "hand.glb"));
 
   return (
     <html
@@ -46,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: experienceBootstrap }} />
       </head>
       <body>
-        <SceneBackground />
+        <SceneBackground hasHand={hasHand} />
         <a href="#main-content" className="skip-link">
           {shellCopy.skip}
         </a>

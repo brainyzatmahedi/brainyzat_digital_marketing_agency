@@ -2,56 +2,79 @@
 
 import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import { useSceneStore } from "@/store/sceneStore";
-import {
-  registerScrollTrigger,
-  startScrollDirector,
-} from "@/lib/scrollDirector";
+import { getSceneTarget, isSceneId } from "@/content/sceneMap";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
+
+function onScrollIntent(start: () => void) {
+  const controller = new AbortController();
+  const options = { passive: true, signal: controller.signal };
+  function activate() {
+    controller.abort();
+    start();
+  }
+  for (const event of ["scroll", "wheel", "touchstart", "pointerdown", "keydown"])
+    window.addEventListener(event, activate, options);
+
+  return () => controller.abort();
+}
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const smooth = useSceneStore(
-    (state) => state.experienceReady && !state.motionPaused,
+    (state) => state.experienceReady && !isMotionPaused(state),
   );
 
-  useEffect(() => startScrollDirector(), [pathname]);
+  useEffect(() => {
+    let active = true;
+    let cleanup: (() => void) | undefined;
+    const firstScene =
+      document.querySelector<HTMLElement>("[data-scene]")?.dataset.scene;
+    const sectionId = isSceneId(firstScene) ? firstScene : "calm";
+    const mobile = window.matchMedia("(width < 768px), (pointer: coarse)");
+    function setInitialScene() {
+      useSceneStore.setState({
+        sectionId,
+        activeService: null,
+        hoveredService: null,
+        progress: 0,
+        target: getSceneTarget(sectionId, mobile.matches),
+      });
+    }
+    setInitialScene();
+    mobile.addEventListener("change", setInitialScene);
+
+    function start() {
+      mobile.removeEventListener("change", setInitialScene);
+      void import("@/lib/scrollDirector").then(({ startScrollDirector }) => {
+        if (active) cleanup = startScrollDirector();
+      });
+    }
+    const cancel = onScrollIntent(start);
+    if (window.scrollY > 0) {
+      cancel();
+      start();
+    }
+    return () => {
+      active = false;
+      cancel();
+      mobile.removeEventListener("change", setInitialScene);
+      cleanup?.();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!smooth) return;
-    registerScrollTrigger();
-
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let stop: (() => void) | undefined;
-
-    function syncMotionPreference() {
-      stop?.();
-      stop = undefined;
-      if (motion.matches) return;
-
-      const lenis = new Lenis({ autoRaf: false });
-      const unsubscribe = lenis.on("scroll", ScrollTrigger.update);
-      const tick = (time: number) => lenis.raf(time * 1000);
-
-      gsap.ticker.lagSmoothing(0);
-      gsap.ticker.add(tick);
-
-      stop = () => {
-        gsap.ticker.remove(tick);
-        gsap.ticker.lagSmoothing(500, 33);
-        unsubscribe();
-        lenis.destroy();
-      };
-    }
-
-    syncMotionPreference();
-    motion.addEventListener("change", syncMotionPreference);
-
+    let active = true;
+    let cleanup: (() => void) | undefined;
+    const cancel = onScrollIntent(() => {
+      void import("@/lib/smoothScroll").then(({ startSmoothScroll }) => {
+        if (active) cleanup = startSmoothScroll();
+      });
+    });
     return () => {
-      motion.removeEventListener("change", syncMotionPreference);
-      stop?.();
+      active = false;
+      cancel();
+      cleanup?.();
     };
   }, [smooth]);
 

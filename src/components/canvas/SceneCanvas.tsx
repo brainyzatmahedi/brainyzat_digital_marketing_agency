@@ -1,39 +1,34 @@
 "use client";
 
-import { Environment, Lightformer, Stats } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei/core/PerformanceMonitor";
+import { Stats } from "@react-three/drei/core/Stats";
 import { Canvas, type CanvasProps } from "@react-three/fiber";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
-import { useSceneStore } from "@/store/sceneStore";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 import { HeroScene } from "./HeroScene";
 import { SceneMetrics } from "./SceneMetrics";
 import { SceneMotion } from "./SceneMotion";
+import { useAdaptiveQuality } from "./useAdaptiveQuality";
 
-const gl: CanvasProps["gl"] = {
+const highGl: CanvasProps["gl"] = {
   alpha: true,
   antialias: true,
   powerPreference: "high-performance",
 };
+const lowGl: CanvasProps["gl"] = { alpha: true, antialias: false };
 const camera: CanvasProps["camera"] = { fov: 35, position: [0, 0, 6] };
 const highDpr: [number, number] = [1, 2];
+const performanceBounds = (): [number, number] => [45, 56];
 
-const lighting = (
-  <Environment frames={1} resolution={128}>
-    <Lightformer position={[1, 3, 4]} scale={[6, 4]} intensity={3} />
-    <Lightformer
-      position={[-3, 1, 0]}
-      scale={[1, 5]}
-      color="#8b5cff"
-      intensity={4}
-    />
-    <Lightformer
-      position={[3, -1, -2]}
-      scale={[1, 5]}
-      color="#22d3c5"
-      intensity={3}
-    />
-  </Environment>
-);
+const SceneLighting = lazy(() => import("./SceneLighting"));
 
 function subscribeVisibility(listener: () => void) {
   document.addEventListener("visibilitychange", listener);
@@ -42,27 +37,49 @@ function subscribeVisibility(listener: () => void) {
 
 export default function SceneCanvas({
   gradient,
+  hasHand,
+  ready,
+  onReady,
+  onFailure,
 }: {
   gradient: RefObject<HTMLDivElement | null>;
+  hasHand: boolean;
+  ready: boolean;
+  onReady: () => void;
+  onFailure: () => void;
 }) {
   const searchParams = useSearchParams();
   const debug =
     process.env.NODE_ENV === "development" && searchParams.has("debug");
-  const off = useSceneStore((state) => state.effectsMode === "off");
+  const effects = useSceneStore((state) => state.effectsMode);
+  const off = effects === "off";
+  const renderMode = useSceneStore((state) => state.renderEffectsMode);
   const quality = useSceneStore((state) =>
-    state.renderEffectsMode === "lite" ? "low" : state.quality,
+    renderMode === "lite" ? "low" : state.quality,
   );
-  const motionPaused = useSceneStore((state) => state.motionPaused);
+  const motionPaused = useSceneStore(isMotionPaused);
   const hidden = useSyncExternalStore(
     subscribeVisibility,
     () => document.hidden,
   );
   const output = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const { stage, onDecline, onIncline } = useAdaptiveQuality(
+    quality,
+    renderMode === "full",
+  );
+
+  useEffect(() => {
+    const element = layer.current;
+    element?.addEventListener("webglcontextlost", onFailure, true);
+    return () => element?.removeEventListener("webglcontextlost", onFailure, true);
+  }, [onFailure]);
 
   useEffect(() => {
     const clamp = (value: number) => Math.max(-1, Math.min(1, value));
     const track = ({ clientX, clientY }: PointerEvent) => {
-      if (useSceneStore.getState().effectsMode === "off") return;
+      const state = useSceneStore.getState();
+      if (state.effectsMode === "off" || isMotionPaused(state)) return;
       useSceneStore.setState({
         pointer: {
           x: clamp((clientX / window.innerWidth) * 2 - 1),
@@ -76,18 +93,39 @@ export default function SceneCanvas({
 
   return (
     <>
-      <div className="scene-canvas" data-effects-off={off} aria-hidden="true">
+      <div
+        ref={layer}
+        className="scene-canvas"
+        data-ready={ready}
+        data-effects-off={off}
+        aria-hidden="true"
+      >
         <Canvas
-          dpr={quality === "high" ? highDpr : 1}
-          gl={gl}
+          style={{ pointerEvents: "none" }}
+          dpr={quality === "high" && stage === 0 ? highDpr : 1}
+          gl={quality === "high" ? highGl : lowGl}
           camera={camera}
+          onCreated={() => onReady()}
           frameloop={
             off || hidden ? "never" : motionPaused ? "demand" : "always"
           }
         >
-          {lighting}
+          {quality === "high" && (
+            <Suspense fallback={null}>
+              <SceneLighting />
+            </Suspense>
+          )}
           <SceneMotion gradient={gradient} />
-          <HeroScene quality={quality} />
+          <HeroScene quality={quality} stage={stage} hasHand={hasHand} />
+          {ready && !hidden && !motionPaused && effects === "full" && (
+            <PerformanceMonitor
+              key={quality}
+              bounds={performanceBounds}
+              iterations={8}
+              onDecline={onDecline}
+              onIncline={onIncline}
+            />
+          )}
           {debug && !off && <SceneMetrics output={output} />}
         </Canvas>
       </div>

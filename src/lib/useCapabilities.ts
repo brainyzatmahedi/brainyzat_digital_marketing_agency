@@ -4,10 +4,10 @@ import { useEffect, useRef } from "react";
 import { useSceneStore } from "@/store/sceneStore";
 import { detectCapabilities, supportsWebGL2 } from "./capabilities";
 
-export function useCapabilities() {
+export function useCapabilities(idle: boolean) {
   const webgl2 = useSceneStore((state) => state.capabilities?.webgl2 ?? null);
   const shouldProbe = useSceneStore(
-    (state) => state.experienceReady && state.effectsMode !== "off",
+    (state) => idle && state.experienceReady && state.effectsMode !== "off",
   );
   const supported = useRef<boolean | null>(null);
 

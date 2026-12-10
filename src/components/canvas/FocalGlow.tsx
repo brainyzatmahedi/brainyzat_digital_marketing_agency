@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, Color, type Sprite } from "three";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 export function FocalGlow({ canvas }: { canvas: HTMLCanvasElement }) {
   const sprite = useRef<Sprite>(null);
@@ -13,7 +13,9 @@ export function FocalGlow({ canvas }: { canvas: HTMLCanvasElement }) {
 
   useFrame((_, delta) => {
     if (!sprite.current) return;
-    const { current, motionPaused } = useSceneStore.getState();
+    const scene = useSceneStore.getState();
+    const motionPaused = isMotionPaused(scene);
+    const { current } = scene;
     if (!motionPaused) clock.current += Math.min(delta, 0.05);
     const pulse = Math.sin(clock.current * 1.15);
     sprite.current.scale.setScalar(2.45 + pulse * 0.12);

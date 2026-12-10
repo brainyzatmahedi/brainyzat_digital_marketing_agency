@@ -9,7 +9,7 @@ import {
   Object3D,
   type PlaneGeometry,
 } from "three";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 const count = 24;
 const circles = Array.from({ length: count }, (_, index) => {
@@ -37,7 +37,9 @@ export function Bokeh({ canvas }: { canvas: HTMLCanvasElement }) {
   useFrame((_, delta) => {
     if (!mesh.current) return;
     const work = scratch.current;
-    const { current, pointer, motionPaused } = useSceneStore.getState();
+    const scene = useSceneStore.getState();
+    const motionPaused = isMotionPaused(scene);
+    const { current, pointer } = scene;
     mesh.current.visible = current.bokehIntensity > 0.002;
     if (!mesh.current.visible) return;
 

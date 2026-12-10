@@ -1,6 +1,6 @@
 "use client";
 
-import gsap from "gsap";
+import type gsap from "gsap";
 import { useEffect, useRef } from "react";
 
 export function ResultCount({
@@ -15,6 +15,7 @@ export function ResultCount({
   useEffect(() => {
     const output = number.current;
     if (!output) return;
+    let active = true;
 
     let tween: gsap.core.Tween | undefined;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,15 +25,18 @@ export function ResultCount({
         observer.disconnect();
         if (motion.matches) return;
 
-        const counter = { value: 0 };
-        output.textContent = `0${suffix}`;
-        tween = gsap.to(counter, {
-          value,
-          duration: 1,
-          ease: "power2.out",
-          onUpdate: () => {
-            output.textContent = `${Math.round(counter.value).toLocaleString()}${suffix}`;
-          },
+        void import("gsap").then(({ default: gsap }) => {
+          if (!active || motion.matches) return;
+          const counter = { value: 0 };
+          output.textContent = `0${suffix}`;
+          tween = gsap.to(counter, {
+            value,
+            duration: 1,
+            ease: "power2.out",
+            onUpdate: () => {
+              output.textContent = `${Math.round(counter.value).toLocaleString()}${suffix}`;
+            },
+          });
         });
       },
       { threshold: 0.35 },
@@ -46,6 +50,7 @@ export function ResultCount({
     motion.addEventListener("change", finish);
     observer.observe(output);
     return () => {
+      active = false;
       observer.disconnect();
       motion.removeEventListener("change", finish);
       tween?.kill();

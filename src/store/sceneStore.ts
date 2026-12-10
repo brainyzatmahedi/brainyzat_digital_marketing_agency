@@ -44,6 +44,10 @@ type SceneState = {
 
 export const defaultTarget: SceneTarget = sceneMap.hero;
 
+export function isMotionPaused(state: SceneState) {
+  return state.reducedMotion || state.motionPaused;
+}
+
 export const useSceneStore = create<SceneState>()((set) => ({
   sectionId: null,
   activeService: null,

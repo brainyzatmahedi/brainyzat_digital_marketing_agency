@@ -7,7 +7,7 @@ import {
   type Mesh,
   type ShaderMaterial,
 } from "three";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 const vertexShader = `
   varying vec2 vGround;
@@ -45,7 +45,9 @@ export function ProcessGrid() {
 
   useFrame((_, delta) => {
     if (!plane.current) return;
-    const { sectionId, motionPaused } = useSceneStore.getState();
+    const scene = useSceneStore.getState();
+    const motionPaused = isMotionPaused(scene);
+    const { sectionId } = scene;
     const target = sectionId?.startsWith("process-") ? 0.27 : 0;
     strength.current = motionPaused
       ? target

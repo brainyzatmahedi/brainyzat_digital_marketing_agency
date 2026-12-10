@@ -7,20 +7,22 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  Color,
   PlaneGeometry,
   SRGBColorSpace,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { loadIconCanvases, type IconSet } from "@/lib/icons";
 import { getScenePillar, services, type ServiceSlug } from "@/content/services";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 import { useCubePicking } from "./useCubePicking";
 
-const sets = ["design", "tech", "marketing"] as const;
 const cubeSize = 0.49;
 const turn = Math.PI * 2;
 const stagger = 0.16;
 const flipDuration = 0.44;
+const cubeColor = new Color("#998cf5");
+const highlightColor = new Color("#e5d4ff");
 
 function orbitNoise(value: number, seed: number) {
   const sample = (point: number) => {
@@ -35,11 +37,12 @@ function orbitNoise(value: number, seed: number) {
 export function IconCluster({
   iconSet,
   high,
+  count,
 }: {
   iconSet: IconSet;
   high: boolean;
+  count: number;
 }) {
-  const count = high ? 10 : 6;
   const groups = useRef<Array<Group | null>>([]);
   const cubes = useRef<Array<Mesh | null>>([]);
   const faces = useRef<Array<Mesh | null>>([]);
@@ -53,24 +56,42 @@ export function IconCluster({
   const pick = useCubePicking();
 
   const glass = useMemo(() => {
-    const base = new MeshPhysicalMaterial({
-      color: "#998cf5",
+    const surface = {
+      color: cubeColor,
       opacity: 0.55,
       transparent: true,
       depthWrite: false,
+    };
+    const base = high ? new MeshPhysicalMaterial({
+      ...surface,
       roughness: 0.15,
-      clearcoat: high ? 1 : 0,
+      clearcoat: 1,
       metalness: 0.16,
       emissive: "#ab8fff",
       emissiveIntensity: 0,
-    });
-    base.onBeforeCompile = (shader) => {
+    }) : new MeshBasicMaterial(surface);
+    base.onBeforeCompile = high ? (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
          float heroRim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.5);
          totalEmissiveRadiance += vec3(0.11, 0.055, 0.27) * heroRim;`,
       );
+    } : (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 cubeNormal;")
+        .replace("#include <project_vertex>", "cubeNormal = normalMatrix * normal;\n#include <project_vertex>");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 cubeNormal;")
+        .replace(
+          "#include <opaque_fragment>",
+          `vec3 n = normalize(cubeNormal);
+           float keyLight = max(dot(n, vec3(0.36, 0.48, 0.8)), 0.0);
+           float rim = 1.0 - max(n.z, 0.0);
+           outgoingLight = outgoingLight * (0.32 + keyLight * 0.5)
+             + vec3(0.1, 0.045, 0.23) * rim * rim;
+           #include <opaque_fragment>`,
+        );
     };
     const materials = Array.from({ length: count }, () => {
       const instance = base.clone();
@@ -95,18 +116,17 @@ export function IconCluster({
   );
 
   useEffect(() => {
+    if (art.current.has(iconSet)) return;
     let live = true;
-    for (const name of sets) {
-      void loadIconCanvases(name).then((canvases) => {
-        if (!live) return;
-        art.current.set(name, canvases);
-        invalidate();
-      });
-    }
+    void loadIconCanvases(iconSet).then((canvases) => {
+      if (!live) return;
+      art.current.set(iconSet, canvases);
+      invalidate();
+    });
     return () => {
       live = false;
     };
-  }, [invalidate]);
+  }, [iconSet, invalidate]);
 
   useEffect(
     () => () => {
@@ -121,8 +141,9 @@ export function IconCluster({
   );
 
   useFrame(({ camera, gl }, delta) => {
-    const { current, motionPaused, sectionId, focusedService, activeService } =
-      useSceneStore.getState();
+    const scene = useSceneStore.getState();
+    const motionPaused = isMotionPaused(scene);
+    const { current, sectionId, focusedService, activeService } = scene;
     const pillar = getScenePillar(sectionId);
     const prioritized = pillar
       ? services[pillar].items.findIndex(
@@ -228,7 +249,10 @@ export function IconCluster({
       : -1;
     const glowingIndex = focusedIndex >= 0 ? focusedIndex : hoveredIndex;
     glass.forEach((material, index) => {
-      material.emissiveIntensity = index === glowingIndex ? 0.95 : 0;
+      if (material instanceof MeshPhysicalMaterial)
+        material.emissiveIntensity = index === glowingIndex ? 0.95 : 0;
+      else
+        material.color.copy(index === glowingIndex ? highlightColor : cubeColor);
     });
 
     for (const [name, textures] of shared.textures) {

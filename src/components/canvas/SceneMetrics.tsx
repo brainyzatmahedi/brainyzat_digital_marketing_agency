@@ -1,6 +1,6 @@
 import { addAfterEffect, useThree } from "@react-three/fiber";
 import { useEffect, type RefObject } from "react";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 export function SceneMetrics({
   output,
@@ -16,8 +16,9 @@ export function SceneMetrics({
     let lastScene: string | null = null;
 
     function report(time: number) {
-      const { sectionId, progress, current, motionPaused } =
-        useSceneStore.getState();
+      const scene = useSceneStore.getState();
+      const motionPaused = isMotionPaused(scene);
+      const { sectionId, progress, current } = scene;
       if (
         !output.current ||
         (!motionPaused && sectionId === lastScene && time - lastUpdate < 100)
@@ -49,7 +50,7 @@ export function SceneMetrics({
 
     const unsubscribeFrame = addAfterEffect(report);
     const unsubscribeScroll = useSceneStore.subscribe((state, previous) => {
-      if (state.motionPaused && state.progress !== previous.progress)
+      if (isMotionPaused(state) && state.progress !== previous.progress)
         report(performance.now());
     });
     return () => {

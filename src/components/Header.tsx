@@ -49,7 +49,7 @@ export function Header({ logo }: { logo: string | null }) {
   return (
     <header className={scrolled ? "site-header glass" : "site-header"}>
       <Container className="header-row">
-        <Wordmark logo={logo} />
+        <Wordmark logo={logo} preload />
         <nav className="desktop-nav" aria-label={shellCopy.navigationLabel}>
           {navItems.map(({ label, href }) => (
             <Link key={label} href={href}>

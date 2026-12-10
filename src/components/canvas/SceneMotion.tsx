@@ -2,7 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Color, MathUtils } from "three";
 import { themeBlend, themePresets } from "@/content/experience";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 export function SceneMotion({
   gradient,
@@ -35,7 +35,7 @@ export function SceneMotion({
         if (
           state.target !== previous.target ||
           state.themePreset !== previous.themePreset ||
-          state.motionPaused !== previous.motionPaused ||
+          isMotionPaused(state) !== isMotionPaused(previous) ||
           state.effectsMode !== previous.effectsMode
         )
           invalidate();
@@ -44,8 +44,9 @@ export function SceneMotion({
   );
 
   useFrame(({ camera }, delta) => {
-    const { current, target, motionPaused, themePreset } =
-      useSceneStore.getState();
+    const scene = useSceneStore.getState();
+    const motionPaused = isMotionPaused(scene);
+    const { current, target, themePreset } = scene;
     const snap = motionPaused || snapNext.current;
     snapNext.current = false;
     const dt = Math.min(delta, 0.05);

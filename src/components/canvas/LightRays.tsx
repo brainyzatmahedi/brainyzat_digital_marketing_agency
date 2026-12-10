@@ -9,7 +9,7 @@ import {
   Object3D,
   type PlaneGeometry,
 } from "three";
-import { useSceneStore } from "@/store/sceneStore";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 import { rayTextureCanvas } from "./effectTextures";
 
 export function LightRays({ count }: { count: number }) {
@@ -32,7 +32,9 @@ export function LightRays({ count }: { count: number }) {
     const mesh = rays.current;
     if (!mesh || !group.current) return;
     const work = scratch.current;
-    const { current, motionPaused } = useSceneStore.getState();
+    const scene = useSceneStore.getState();
+    const motionPaused = isMotionPaused(scene);
+    const { current } = scene;
 
     if (work.count !== count) {
       for (let i = 0; i < count; i++) {

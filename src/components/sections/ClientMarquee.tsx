@@ -32,7 +32,8 @@ export function ClientMarquee({
                       alt={duplicate ? "" : name}
                       width={144}
                       height={48}
-                      unoptimized
+                      sizes="(prefers-reduced-motion: reduce) 128px, clamp(127px, calc(15vw - 21px), 191px)"
+                      unoptimized={src.endsWith(".svg")}
                     />
                   ) : (
                     name

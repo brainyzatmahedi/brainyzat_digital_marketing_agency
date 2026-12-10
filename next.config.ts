@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createBundleAnalyzer from "@next/bundle-analyzer";
 
 const config: NextConfig = {
   redirects() {
@@ -17,4 +18,8 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default createBundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+  analyzerMode: "json",
+  openAnalyzer: false,
+})(config);
