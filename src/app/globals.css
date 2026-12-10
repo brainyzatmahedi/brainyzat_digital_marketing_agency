@@ -18,6 +18,7 @@
 }
 
 body {
+  isolation: isolate;
   background: var(--bg);
   color: var(--text);
   font:
@@ -154,15 +155,56 @@ html:has(.mobile-menu[open]) {
   margin-top: 1.5rem;
 }
 
+.scene-gradient,
+.scene-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene-gradient {
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 70% 45%,
+    var(--scene-b, #21134b),
+    var(--scene-a, var(--bg)) 75%
+  );
+}
+
+.scene-canvas {
+  z-index: 0;
+}
+
+.scene-canvas canvas {
+  opacity: 0.3;
+}
+
+#main-content,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.scene-stats {
+  inset: auto auto 0.75rem 0.75rem !important;
+  pointer-events: none;
+}
+
+.scene-metrics {
+  position: absolute;
+  z-index: 1;
+  bottom: 0.75rem;
+  left: 6.5rem;
+  padding: 0.2rem 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: 0.75rem/1.5 monospace;
+}
+
 .scene {
   display: grid;
   align-items: center;
   padding-block: 4rem;
-  background: linear-gradient(135deg, var(--bg), var(--bg-2));
-}
-
-.scene:nth-child(even) {
-  background: var(--bg-2);
 }
 .scene h1,
 .scene h2 {
@@ -212,6 +254,16 @@ html:has(.mobile-menu[open]) {
 }
 
 @media (min-width: 768px) {
+  .scene-canvas canvas {
+    opacity: 1;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 24%) 57%,
+      black 84%
+    );
+  }
+
   .desktop-nav {
     display: flex;
   }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { SceneBackground } from "@/components/canvas/SceneBackground";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable}`}>
       <body>
+        <SceneBackground />
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
