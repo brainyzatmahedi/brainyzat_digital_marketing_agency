@@ -10,11 +10,17 @@ export function SceneMetrics({
 
   useEffect(() => {
     let lastUpdate = -Infinity;
+    let lastMetrics = "";
     return addAfterEffect((time) => {
       if (!output.current || time - lastUpdate < 250) return;
       lastUpdate = time;
       const { calls, triangles } = gl.info.render;
-      output.current.textContent = `Calls: ${calls} · Triangles: ${triangles.toLocaleString()}`;
+      const { textures } = gl.info.memory;
+      const metrics = `Calls: ${calls} · Triangles: ${triangles.toLocaleString()} · Textures: ${textures}`;
+      if (lastMetrics === metrics) return;
+      output.current.textContent = metrics;
+      console.info(metrics);
+      lastMetrics = metrics;
     });
   }, [gl, output]);
 

@@ -3,10 +3,12 @@
 import { Environment, Lightformer, Stats } from "@react-three/drei";
 import { Canvas, type CanvasProps } from "@react-three/fiber";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { useSceneStore } from "@/store/sceneStore";
-import { PlaceholderKnot } from "./PlaceholderKnot";
+import { HeroScene } from "./HeroScene";
+import { SceneDevPanel } from "./SceneDevPanel";
 import { SceneMetrics } from "./SceneMetrics";
+import { SceneMotion } from "./SceneMotion";
 
 const gl: CanvasProps["gl"] = {
   alpha: true,
@@ -39,7 +41,11 @@ function subscribeVisibility(listener: () => void) {
   return () => document.removeEventListener("visibilitychange", listener);
 }
 
-export default function SceneCanvas() {
+export default function SceneCanvas({
+  gradient,
+}: {
+  gradient: RefObject<HTMLDivElement | null>;
+}) {
   const debug = useSearchParams().has("debug");
   const quality = useSceneStore((state) => state.quality);
   const reducedMotion = useSceneStore((state) => state.reducedMotion);
@@ -64,25 +70,29 @@ export default function SceneCanvas() {
   }, []);
 
   return (
-    <div className="scene-canvas" aria-hidden="true">
-      <Canvas
-        dpr={quality === "high" ? highDpr : 1}
-        gl={gl}
-        camera={camera}
-        frameloop={hidden ? "never" : reducedMotion ? "demand" : "always"}
-      >
-        {lighting}
-        <PlaceholderKnot />
-        {debug && <SceneMetrics output={output} />}
-      </Canvas>
+    <>
+      <div className="scene-canvas" aria-hidden="true">
+        <Canvas
+          dpr={quality === "high" ? highDpr : 1}
+          gl={gl}
+          camera={camera}
+          frameloop={hidden ? "never" : reducedMotion ? "demand" : "always"}
+        >
+          {lighting}
+          <SceneMotion gradient={gradient} />
+          <HeroScene quality={quality} />
+          {debug && <SceneMetrics output={output} />}
+        </Canvas>
+      </div>
       {debug && (
         <>
           <Stats className="scene-stats" />
           <div className="scene-metrics" ref={output}>
-            Calls: – · Triangles: –
+            Waiting for renderer metrics…
           </div>
+          <SceneDevPanel />
         </>
       )}
-    </div>
+    </>
   );
 }

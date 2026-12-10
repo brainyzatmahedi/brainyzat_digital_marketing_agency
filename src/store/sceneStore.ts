@@ -28,11 +28,11 @@ type SceneState = {
 };
 
 export const defaultTarget: SceneTarget = {
-  theme: { a: "#07061a", b: "#21134b" },
-  pose: { x: 0.8, y: 0, z: 0, rotY: 0, scale: 0.77 },
+  theme: { a: "#6d4bff", b: "#22d3c5" },
+  pose: { x: 1.04, y: 0.13, z: 0, rotY: 0, scale: 0.87 },
   cameraZ: 6,
-  raysIntensity: 0,
-  bokehIntensity: 0,
+  raysIntensity: 0.7,
+  bokehIntensity: 0.42,
   iconSet: "design",
 };
 

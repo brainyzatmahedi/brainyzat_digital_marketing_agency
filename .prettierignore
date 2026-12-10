@@ -1,3 +1,4 @@
 .next/
 out/
 AGENTS.md
+public/draco/*.js
