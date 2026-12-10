@@ -4,10 +4,10 @@ export const tagline =
 export const ctaLabel = "Let's Talk";
 
 export const navItems = [
-  { label: "Services", href: "/#capabilities" },
-  { label: "About", href: "#about" },
-  { label: "Blog", href: "#blog" },
-  { label: "Contact", href: "#contact" },
+  { label: "Services", href: "/services" },
+  { label: "About", href: "/about" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const contact = {
@@ -35,9 +35,9 @@ export const socialLinks = [
 ];
 
 export const legalLinks = [
-  { label: "Privacy Policy", href: "https://brainyzat.com/privacy-policy/" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
   {
     label: "Terms and Conditions",
-    href: "https://brainyzat.com/terms-and-condition/",
+    href: "/terms-and-condition",
   },
 ];

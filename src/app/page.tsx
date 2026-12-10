@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { PostCards } from "@/components/PostCards";
 import { Capabilities } from "@/components/sections/Capabilities";
 import { ClientMarquee } from "@/components/sections/ClientMarquee";
 import { Process } from "@/components/sections/Process";
@@ -7,10 +9,10 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { clients } from "@/content/clients";
 import { homepage } from "@/content/home";
-import { posts } from "@/content/posts";
 import { contact } from "@/content/site";
 import { stats } from "@/content/stats";
 import { findClientLogo } from "@/lib/brand";
+import { getPosts } from "@/lib/posts";
 import "./capabilities.css";
 
 export default function Home() {
@@ -75,10 +77,10 @@ export default function Home() {
                 ),
               )}
             </dl>
-            <a className="home-link" href={about.link.href}>
+            <Link className="home-link" href={about.link.href}>
               {about.link.label}
               <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
         </Container>
       </section>
@@ -148,28 +150,11 @@ export default function Home() {
             <p className="home-label">{blog.label}</p>
             <h2 id="blog-title">{blog.title}</h2>
           </div>
-          <div className="post-grid">
-            {posts.map((post) => (
-              <article key={post.href}>
-                <a className="post-card" href={post.href}>
-                  <p className="post-meta">
-                    {post.category}
-                    <span aria-hidden="true">·</span>
-                    <time dateTime={post.date}>{post.dateLabel}</time>
-                  </p>
-                  <h3>{post.title}</h3>
-                  <span className="post-link">
-                    {blog.articleLink}
-                    <span aria-hidden="true">↗</span>
-                  </span>
-                </a>
-              </article>
-            ))}
-          </div>
-          <a className="home-link backed-link" href={blog.link.href}>
+          <PostCards posts={getPosts()} />
+          <Link className="home-link backed-link" href={blog.link.href}>
             {blog.link.label}
             <span aria-hidden="true">↗</span>
-          </a>
+          </Link>
         </Container>
       </section>
 
@@ -185,7 +170,9 @@ export default function Home() {
             <h2 id="contact-title">{cta.title}</h2>
             <p className="cta-wordmark">{cta.wordmark}</p>
             <div className="home-actions">
-              <Button href={cta.button.href}>{cta.button.label}</Button>
+              <Link className="button button--primary" href={cta.button.href}>
+                {cta.button.label}
+              </Link>
               <a className="home-link" href={`mailto:${contact.email}`}>
                 {contact.email}
               </a>

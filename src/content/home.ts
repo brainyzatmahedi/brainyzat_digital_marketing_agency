@@ -16,7 +16,7 @@ export const homepage = {
       "We bring design, development and digital marketing together to help businesses generate leads, win customers and grow online.",
     link: {
       label: "More about BrainyZat",
-      href: "https://brainyzat.com/about/",
+      href: "/about",
     },
   },
   results: {
@@ -43,13 +43,13 @@ export const homepage = {
     title: "Ideas for your next move.",
     link: {
       label: "Visit the BrainyZat blog",
-      href: "https://brainyzat.com/blog/",
+      href: "/blog",
     },
     articleLink: "Read article",
   },
   cta: {
     title: "Ready to start your next project?",
     wordmark: brandName,
-    button: { label: ctaLabel, href: "https://brainyzat.com/contact/" },
+    button: { label: ctaLabel, href: "/contact" },
   },
 };

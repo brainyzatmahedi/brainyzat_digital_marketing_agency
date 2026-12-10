@@ -10,6 +10,7 @@ import { findBrandLogo } from "@/lib/brand";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./home.css";
+import "./inner.css";
 
 const inter = localFont({
   src: "./fonts/Inter.woff2",

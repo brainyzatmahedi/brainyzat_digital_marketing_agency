@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { ctaLabel, navItems, shellCopy } from "@/content/site";
 import { Button } from "./ui/Button";
 import { Container } from "./ui/Container";
@@ -51,11 +52,13 @@ export function Header({ logo }: { logo: string | null }) {
         <Wordmark logo={logo} />
         <nav className="desktop-nav" aria-label={shellCopy.navigationLabel}>
           {navItems.map(({ label, href }) => (
-            <a key={label} href={href}>
+            <Link key={label} href={href}>
               {label}
-            </a>
+            </Link>
           ))}
-          <Button href="#contact">{ctaLabel}</Button>
+          <Link className="button button--primary" href="/contact">
+            {ctaLabel}
+          </Link>
         </nav>
         <Button
           className="menu-toggle"
@@ -83,13 +86,17 @@ export function Header({ logo }: { logo: string | null }) {
         </div>
         <nav aria-label={shellCopy.navigationLabel}>
           {navItems.map(({ label, href }) => (
-            <a key={label} href={href} onClick={closeMenu}>
+            <Link key={label} href={href} onClick={closeMenu}>
               {label}
-            </a>
+            </Link>
           ))}
-          <Button href="#contact" onClick={closeMenu}>
+          <Link
+            className="button button--primary"
+            href="/contact"
+            onClick={closeMenu}
+          >
             {ctaLabel}
-          </Button>
+          </Link>
         </nav>
       </dialog>
     </header>
