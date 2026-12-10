@@ -204,7 +204,18 @@ html:has(.mobile-menu[open]) {
   visibility: hidden;
 }
 .scene-canvas canvas {
+  filter: brightness(0.30);
   mask-image: linear-gradient(black 17%, rgb(0 0 0 / 35%) 49%, transparent 79%);
+}
+
+body:has(.home-hero) .scene-canvas[data-page-top] canvas {
+  filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-canvas[data-motion-paused="false"] canvas {
+    transition: filter 180ms ease-out;
+  }
 }
 
 #main-content,

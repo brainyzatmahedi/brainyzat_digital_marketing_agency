@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { InnerPage } from "@/components/InnerPage";
 import { PageCta } from "@/components/PageCta";
+import { RevealHeading } from "@/components/RevealHeading";
 import { inner } from "@/content/inner";
 import { pillarOrder, services } from "@/content/services";
 
@@ -31,6 +32,7 @@ export default async function PillarPage({ params }: Props) {
     <InnerPage title={title} description={intro}>
       <nav
         className="inner-panel inner-jump-links"
+        data-reveal="stagger"
         aria-label={inner.services.pillarLinks}
       >
         {items.map(({ slug, title }) => (
@@ -39,7 +41,7 @@ export default async function PillarPage({ params }: Props) {
           </a>
         ))}
       </nav>
-      <div className="inner-service-list">
+      <div className="inner-service-list" data-reveal="stagger">
         {items.map(({ slug, title, description }) => (
           <section
             className="inner-panel"
@@ -48,8 +50,8 @@ export default async function PillarPage({ params }: Props) {
             tabIndex={-1}
             aria-labelledby={`${slug}-title`}
           >
-            <h2 id={`${slug}-title`}>{title}</h2>
-            <p>{description}</p>
+            <RevealHeading as="h2" id={`${slug}-title`} text={title} />
+            <p data-reveal="text">{description}</p>
           </section>
         ))}
       </div>

@@ -38,6 +38,7 @@ export function TestimonialCarousel() {
   return (
     <section
       className="testimonial-card"
+      data-reveal="text"
       aria-label={labels.label}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

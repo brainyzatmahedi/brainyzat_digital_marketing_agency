@@ -27,7 +27,7 @@ export function ServiceList({ pillar }: { pillar: Pillar }) {
   }
 
   return (
-    <ul className="service-list" aria-labelledby={`cap-${pillar}-title`}>
+    <ul className="service-list" data-reveal="stagger" aria-labelledby={`cap-${pillar}-title`}>
       {services[pillar].items.map(({ slug, title, description }) => (
         <li
           className="service-item"

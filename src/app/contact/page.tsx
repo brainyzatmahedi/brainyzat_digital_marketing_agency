@@ -1,5 +1,6 @@
 import { ContactForm } from "@/components/ContactForm";
 import { InnerPage } from "@/components/InnerPage";
+import { RevealHeading } from "@/components/RevealHeading";
 import { inner } from "@/content/inner";
 import { contact, shellCopy } from "@/content/site";
 
@@ -13,9 +14,9 @@ export default function ContactPage() {
     <InnerPage {...metadata}>
       <div className="contact-layout">
         <ContactForm />
-        <aside className="inner-panel contact-details">
-          <h2>{shellCopy.office}</h2>
-          <address>{contact.address}</address>
+        <aside className="inner-panel contact-details" data-reveal="stagger">
+          <RevealHeading as="h2" text={shellCopy.office} />
+          <address data-reveal="text">{contact.address}</address>
           <a
             className="home-link"
             href={`tel:${contact.phone.replaceAll("-", "")}`}

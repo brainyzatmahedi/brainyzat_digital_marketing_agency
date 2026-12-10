@@ -31,9 +31,7 @@
 
 .inner-panel {
   padding: clamp(1.15rem, 3vw, 2.15rem);
-  border: 1px solid var(--home-border);
-  border-radius: 1.25rem;
-  background: var(--home-panel);
+  border-block-start: 1px solid var(--home-border);
 }
 
 .inner-panel h2,

@@ -27,9 +27,7 @@
 }
 
 .service-item {
-  border: 1px solid var(--home-border);
-  border-radius: 1rem;
-  background: var(--home-panel);
+  border-block-start: 1px solid var(--home-border);
 }
 
 .service-link {
@@ -39,7 +37,6 @@
   align-content: center;
   gap: 0.3rem;
   padding: 0.95rem 1rem 0.95rem 1.7rem;
-  border-radius: inherit;
 }
 
 .service-link::before {
@@ -75,7 +72,6 @@
 
 .service-item[data-active="true"] {
   border-color: #b6a3ff;
-  background: #21183a;
 }
 
 .service-item[data-active="true"] .service-title {
@@ -100,9 +96,6 @@
 .process-heading {
   position: relative;
   width: fit-content;
-  padding: 0.25em 0.35em 0.3em 0;
-  border-radius: 0.8rem;
-  background: rgb(7 6 26 / 91%);
 }
 
 .process-step {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RevealHeading } from "@/components/RevealHeading";
 import { Container } from "@/components/ui/Container";
 
 export function InnerPage({
@@ -18,9 +19,9 @@ export function InnerPage({
       tabIndex={-1}
     >
       <Container className="inner-layout">
-        <header className="home-scrim inner-heading">
-          <h1>{title}</h1>
-          {description && <p>{description}</p>}
+        <header className="inner-heading">
+          <RevealHeading as="h1" text={title} />
+          {description && <p data-reveal="text">{description}</p>}
         </header>
         {children}
       </Container>

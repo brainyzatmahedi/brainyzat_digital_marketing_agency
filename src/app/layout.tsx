@@ -8,14 +8,17 @@ import { Experience } from "@/components/Experience";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { TextReveals } from "@/components/TextReveals";
 import { brandName, shellCopy, tagline } from "@/content/site";
 import { findBrandLogo } from "@/lib/brand";
 import { experienceBootstrap } from "@/lib/experiencePreferences";
+import { revealBootstrap } from "@/lib/reveal";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./home.css";
 import "./inner.css";
 import "./experience.css";
+import "./reveal.css";
 
 const inter = localFont({
   src: "./fonts/Inter.woff2",
@@ -47,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: experienceBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: `${experienceBootstrap}\n${revealBootstrap}` }} />
       </head>
       <body>
         <SceneBackground hasHand={hasHand} />
@@ -59,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
           <Footer logo={logo} />
         </SmoothScrollProvider>
+        <TextReveals />
         <Experience />
       </body>
     </html>

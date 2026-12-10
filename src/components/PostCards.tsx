@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RevealHeading } from "@/components/RevealHeading";
 import { homepage } from "@/content/home";
 import type { Post } from "@/lib/posts";
 
@@ -10,16 +11,16 @@ export function PostCards({
   showDescription?: boolean;
 }) {
   return (
-    <div className="post-grid">
+    <div className="post-grid" data-reveal="stagger">
       {posts.map((post) => (
         <article key={post.slug}>
           <Link className="post-card" href={post.href}>
-            <p className="post-meta">
+            <p className="post-meta" data-reveal="text">
               {post.tags[0]} <span aria-hidden="true">·</span>{" "}
               <time dateTime={post.date}>{post.dateLabel}</time>
             </p>
-            {showDescription ? <h2>{post.title}</h2> : <h3>{post.title}</h3>}
-            {showDescription && <p>{post.description}</p>}
+            <RevealHeading as={showDescription ? "h2" : "h3"} text={post.title} />
+            {showDescription && <p data-reveal="text">{post.description}</p>}
             <span className="post-link">
               {homepage.blog.articleLink}
               <span aria-hidden="true">↗</span>

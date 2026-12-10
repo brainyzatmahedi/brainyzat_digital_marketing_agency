@@ -2,6 +2,7 @@
 
 import type gsap from "gsap";
 import { useEffect, useRef } from "react";
+import { isMotionPaused, useSceneStore } from "@/store/sceneStore";
 
 export function ResultCount({
   value,
@@ -11,22 +12,25 @@ export function ResultCount({
   suffix: string;
 }) {
   const number = useRef<HTMLSpanElement>(null);
+  const finalValue = `${value.toLocaleString()}${suffix}`;
 
   useEffect(() => {
     const output = number.current;
-    if (!output) return;
+    if (!output || typeof IntersectionObserver !== "function") return;
     let active = true;
 
     let tween: gsap.core.Tween | undefined;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const paused = () => motion.matches || isMotionPaused(useSceneStore.getState());
+    if (paused()) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        if (motion.matches) return;
+        if (paused()) return;
 
         void import("gsap").then(({ default: gsap }) => {
-          if (!active || motion.matches) return;
+          if (!active || paused()) return;
           const counter = { value: 0 };
           output.textContent = `0${suffix}`;
           tween = gsap.to(counter, {
@@ -42,22 +46,27 @@ export function ResultCount({
       { threshold: 0.35 },
     );
     const finish = () => {
-      if (!motion.matches) return;
+      if (!paused()) return;
+      active = false;
+      observer.disconnect();
       tween?.kill();
-      output.textContent = `${value.toLocaleString()}${suffix}`;
+      output.textContent = finalValue;
     };
 
     motion.addEventListener("change", finish);
+    const unsubscribe = useSceneStore.subscribe((state, previous) => {
+      if (isMotionPaused(state) && !isMotionPaused(previous)) finish();
+    });
     observer.observe(output);
     return () => {
       active = false;
       observer.disconnect();
       motion.removeEventListener("change", finish);
+      unsubscribe();
       tween?.kill();
     };
-  }, [value, suffix]);
+  }, [value, suffix, finalValue]);
 
-  const finalValue = `${value.toLocaleString()}${suffix}`;
   return (
     <>
       <span ref={number} aria-hidden="true">

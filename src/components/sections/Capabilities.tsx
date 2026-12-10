@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { RevealHeading } from "@/components/RevealHeading";
 import { pillarOrder, services } from "@/content/services";
 import { ServiceList } from "./ServiceList";
 
@@ -17,9 +18,9 @@ export function Capabilities() {
         key={pillar}
       >
         <Container className="capability-layout">
-          <div className="home-scrim capability-intro" data-cube-occluder>
-            <h2 id={`${id}-title`}>{title}</h2>
-            <p>{intro}</p>
+          <div className="capability-intro" data-cube-occluder>
+            <RevealHeading as="h2" id={`${id}-title`} text={title} />
+            <p data-reveal="text">{intro}</p>
           </div>
           <ServiceList pillar={pillar} />
         </Container>

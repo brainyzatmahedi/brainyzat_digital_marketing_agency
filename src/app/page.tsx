@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PostCards } from "@/components/PostCards";
+import { RevealHeading } from "@/components/RevealHeading";
 import { Capabilities } from "@/components/sections/Capabilities";
 import { ClientMarquee } from "@/components/sections/ClientMarquee";
 import { Process } from "@/components/sections/Process";
@@ -32,11 +33,9 @@ export default function Home() {
         aria-labelledby="hero-title"
       >
         <Container className="hero-layout">
-          <div className="home-scrim hero-copy">
-            <h1 id="hero-title">
-              {hero.lead} <span>{hero.emphasis}</span>
-            </h1>
-            <p>{hero.supporting}</p>
+          <div className="hero-copy" data-hero-intro>
+            <RevealHeading as="h1" id="hero-title" text={hero.lead} emphasis={hero.emphasis} />
+            <p data-reveal="text">{hero.supporting}</p>
             <div className="home-actions">
               <Button href={hero.primary.href}>{hero.primary.label}</Button>
               <a className="home-link" href={hero.secondary.href}>
@@ -60,11 +59,11 @@ export default function Home() {
         aria-labelledby="about-title"
       >
         <Container>
-          <div className="home-scrim section-copy">
-            <p className="home-label">{about.label}</p>
-            <h2 id="about-title">{about.title}</h2>
-            <p>{about.summary}</p>
-            <dl className="proof-chips">
+          <div className="section-copy">
+            <p className="home-label" data-reveal="text">{about.label}</p>
+            <RevealHeading as="h2" id="about-title" text={about.title} />
+            <p data-reveal="text">{about.summary}</p>
+            <dl className="proof-chips" data-reveal="stagger">
               {[stats.years, stats.customers].map(
                 ({ label, value, suffix }) => (
                   <div key={label}>
@@ -96,11 +95,11 @@ export default function Home() {
         aria-labelledby="results-title"
       >
         <Container>
-          <div className="home-scrim section-copy">
-            <p className="home-label">{homepage.results.label}</p>
-            <h2 id="results-title">{homepage.results.title}</h2>
+          <div className="section-copy">
+            <p className="home-label" data-reveal="text">{homepage.results.label}</p>
+            <RevealHeading as="h2" id="results-title" text={homepage.results.title} />
           </div>
-          <dl className="result-grid">
+          <dl className="result-grid" data-reveal="stagger">
             {Object.values(stats).map(({ label, value, suffix }) => (
               <div className="result-card" key={label}>
                 <dt>{label}</dt>
@@ -112,6 +111,7 @@ export default function Home() {
           </dl>
           <ul
             className="credentials"
+            data-reveal="stagger"
             aria-label={homepage.results.credentialsLabel}
           >
             {homepage.results.credentials.map((credential) => (
@@ -129,9 +129,9 @@ export default function Home() {
         aria-labelledby="social-title"
       >
         <Container>
-          <div className="home-scrim section-copy">
-            <p className="home-label">{social.label}</p>
-            <h2 id="social-title">{social.title}</h2>
+          <div className="section-copy">
+            <p className="home-label" data-reveal="text">{social.label}</p>
+            <RevealHeading as="h2" id="social-title" text={social.title} />
           </div>
           <ClientMarquee logos={logos} />
           <TestimonialCarousel />
@@ -146,9 +146,9 @@ export default function Home() {
         aria-labelledby="blog-title"
       >
         <Container>
-          <div className="home-scrim section-copy">
-            <p className="home-label">{blog.label}</p>
-            <h2 id="blog-title">{blog.title}</h2>
+          <div className="section-copy">
+            <p className="home-label" data-reveal="text">{blog.label}</p>
+            <RevealHeading as="h2" id="blog-title" text={blog.title} />
           </div>
           <PostCards posts={getPosts()} />
           <Link className="home-link backed-link" href={blog.link.href}>
@@ -166,10 +166,10 @@ export default function Home() {
         aria-labelledby="contact-title"
       >
         <Container className="cta-layout">
-          <div className="home-scrim cta-copy">
-            <h2 id="contact-title">{cta.title}</h2>
-            <p className="cta-wordmark">{cta.wordmark}</p>
-            <div className="home-actions">
+          <div className="cta-copy">
+            <RevealHeading as="h2" id="contact-title" text={cta.title} />
+            <p className="cta-wordmark" data-reveal="text">{cta.wordmark}</p>
+            <div className="home-actions" data-reveal="stagger">
               <Link className="button button--primary" href={cta.button.href}>
                 {cta.button.label}
               </Link>

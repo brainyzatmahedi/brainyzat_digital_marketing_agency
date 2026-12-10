@@ -1,6 +1,7 @@
 "use client";
 
 import { Container } from "@/components/ui/Container";
+import { RevealHeading } from "@/components/RevealHeading";
 import { process } from "@/content/process";
 import { useSceneStore } from "@/store/sceneStore";
 
@@ -16,9 +17,7 @@ export function Process() {
       aria-labelledby="process-title"
     >
       <Container>
-        <h2 className="process-heading" id="process-title">
-          {process.title}
-        </h2>
+        <RevealHeading as="h2" className="process-heading" id="process-title" text={process.title} />
       </Container>
       <ol className="process-list">
         {process.steps.map(({ scene, number, title, description }) => (
@@ -30,12 +29,12 @@ export function Process() {
             key={scene}
           >
             <Container className="process-layout">
-              <span className="process-numeral" aria-hidden="true">
+              <span className="process-numeral" aria-hidden="true" data-reveal="text">
                 {number}
               </span>
-              <div className="home-scrim process-copy">
-                <h3>{title}</h3>
-                <p>{description}</p>
+              <div className="process-copy">
+                <RevealHeading as="h3" text={title} />
+                <p data-reveal="text">{description}</p>
               </div>
             </Container>
           </li>

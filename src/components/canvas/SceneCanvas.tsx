@@ -76,6 +76,14 @@ export default function SceneCanvas({
   }, [onFailure]);
 
   useEffect(() => {
+    const element = layer.current;
+    const sync = () => element?.toggleAttribute("data-page-top", window.scrollY < 32);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
+
+  useEffect(() => {
     const clamp = (value: number) => Math.max(-1, Math.min(1, value));
     const track = ({ clientX, clientY }: PointerEvent) => {
       const state = useSceneStore.getState();
@@ -98,6 +106,7 @@ export default function SceneCanvas({
         className="scene-canvas"
         data-ready={ready}
         data-effects-off={off}
+        data-motion-paused={motionPaused}
         aria-hidden="true"
       >
         <Canvas

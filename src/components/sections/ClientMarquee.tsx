@@ -13,7 +13,7 @@ export function ClientMarquee({
   const { clientsLabel, marquee } = homepage.social;
 
   return (
-    <div className="client-marquee" data-paused={paused}>
+    <div className="client-marquee" data-paused={paused} data-reveal="text">
       <div className="client-marquee-window">
         <div className="client-marquee-track">
           {[false, true].map((duplicate) => (

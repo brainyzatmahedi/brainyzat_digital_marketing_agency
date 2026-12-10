@@ -22,7 +22,7 @@ export function HeroAnchor({ children }: { children: ReactNode }) {
     offset.y = motionPaused ? 0 : MathUtils.damp(offset.y, pointer.y, 3.8, dt);
 
     anchor.current.position.set(
-      pose.x + offset.x * 0.12,
+      pose.x * Math.min(1, viewport.aspect / 1.6) + offset.x * 0.12,
       pose.y + offset.y * 0.08,
       pose.z,
     );
