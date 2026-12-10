@@ -1,18 +1,22 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-
-let registered = false;
+import {
+  registerScrollTrigger,
+  startScrollDirector,
+} from "@/lib/scrollDirector";
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
+  useEffect(() => startScrollDirector(), [pathname]);
+
   useEffect(() => {
-    if (!registered) {
-      gsap.registerPlugin(ScrollTrigger);
-      registered = true;
-    }
+    registerScrollTrigger();
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let stop: (() => void) | undefined;

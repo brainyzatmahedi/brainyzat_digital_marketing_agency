@@ -32,9 +32,10 @@ export function SceneMotion({
   useFrame(({ camera }, delta) => {
     const { current, target, reducedMotion } = useSceneStore.getState();
     const dt = Math.min(delta, 0.05);
-    const alpha = reducedMotion ? 1 : 1 - Math.exp(-5 * dt);
+    const damping = 3.8;
+    const alpha = reducedMotion ? 1 : MathUtils.damp(0, 1, damping, dt);
     const ease = (value: number, goal: number) =>
-      MathUtils.lerp(value, goal, alpha);
+      reducedMotion ? goal : MathUtils.damp(value, goal, damping, dt);
 
     current.pose.x = ease(current.pose.x, target.pose.x);
     current.pose.y = ease(current.pose.y, target.pose.y);

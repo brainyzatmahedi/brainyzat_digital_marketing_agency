@@ -17,8 +17,8 @@ export function HeroAnchor({ children }: { children: ReactNode }) {
     } = useSceneStore.getState();
     const offset = parallax.current;
     const dt = Math.min(delta, 0.05);
-    offset.x = reducedMotion ? 0 : MathUtils.damp(offset.x, pointer.x, 5, dt);
-    offset.y = reducedMotion ? 0 : MathUtils.damp(offset.y, pointer.y, 5, dt);
+    offset.x = reducedMotion ? 0 : MathUtils.damp(offset.x, pointer.x, 3.8, dt);
+    offset.y = reducedMotion ? 0 : MathUtils.damp(offset.y, pointer.y, 3.8, dt);
 
     anchor.current.position.set(
       pose.x + offset.x * 0.12,
@@ -33,7 +33,6 @@ export function HeroAnchor({ children }: { children: ReactNode }) {
     anchor.current.scale.setScalar(pose.scale);
 
     const wide = MathUtils.smoothstep(viewport.aspect, 0.48, 1.48);
-    framing.current.position.set(-1.12 * (1 - wide), 0.62 * (1 - wide), 0);
     framing.current.scale.setScalar(MathUtils.lerp(0.49, 1, wide));
   }, -1);
 

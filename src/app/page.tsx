@@ -1,7 +1,13 @@
 import { Container } from "@/components/ui/Container";
 import { tagline } from "@/content/site";
+import type { SceneId } from "@/content/sceneMap";
 
-const sections = [
+const sections: {
+  scene: SceneId;
+  id: string;
+  heading: string;
+  text?: string;
+}[] = [
   {
     scene: "hero",
     id: "hero",
@@ -15,17 +21,25 @@ const sections = [
     text: "A full-service digital marketing agency based in Dhaka.",
   },
   {
-    scene: "capabilities",
+    scene: "cap-design",
     id: "capabilities",
-    heading: "What we do",
-    text: "Brand and design, web development, and digital marketing.",
+    heading: "Design",
   },
+  { scene: "cap-tech", id: "cap-tech", heading: "Technology" },
+  { scene: "cap-marketing", id: "cap-marketing", heading: "Marketing" },
+  { scene: "process-1", id: "process-1", heading: "Process step 1" },
+  { scene: "process-2", id: "process-2", heading: "Process step 2" },
+  { scene: "process-3", id: "process-3", heading: "Process step 3" },
+  { scene: "process-4", id: "process-4", heading: "Process step 4" },
   {
     scene: "results",
     id: "results",
     heading: "Results",
     text: "Campaign and project results will appear here.",
   },
+  { scene: "social", id: "social", heading: "Social" },
+  { scene: "blog", id: "blog", heading: "Blog" },
+  { scene: "calm", id: "calm", heading: "Inner page preview" },
   {
     scene: "cta",
     id: "contact",
@@ -52,7 +66,7 @@ export default function Home() {
             ) : (
               <h2 id={`${id}-title`}>{heading}</h2>
             )}
-            <p>{text}</p>
+            {text && <p>{text}</p>}
           </Container>
         </section>
       ))}

@@ -105,9 +105,10 @@ export function IconCluster({
   );
 
   useFrame((_, delta) => {
-    const { current, reducedMotion } = useSceneStore.getState();
+    const { current, reducedMotion, sectionId } = useSceneStore.getState();
     const dt = Math.min(delta, 0.05);
-    const clock = reducedMotion ? 0 : (time.current += dt);
+    const quiet = sectionId === "blog" || sectionId === "calm";
+    const clock = reducedMotion ? 0 : (time.current += dt * (quiet ? 0.12 : 1));
 
     if (art.current.has(iconSet)) {
       if (reducedMotion || active.current === null) {

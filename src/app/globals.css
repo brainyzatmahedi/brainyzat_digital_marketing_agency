@@ -201,6 +201,7 @@ html:has(.mobile-menu[open]) {
   background: var(--bg);
   color: var(--text);
   font: 0.75rem/1.5 monospace;
+  white-space: pre-wrap;
   pointer-events: none;
 }
 
