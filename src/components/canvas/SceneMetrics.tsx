@@ -27,8 +27,8 @@ export function SceneMetrics({
       lastScene = sectionId;
 
       const { calls, triangles } = gl.info.render;
-      const { textures } = gl.info.memory;
-      const metrics = `Calls: ${calls} · Triangles: ${triangles.toLocaleString()} · Textures: ${textures}`;
+      const { geometries, textures } = gl.info.memory;
+      const metrics = `Calls: ${calls} · Triangles: ${triangles.toLocaleString()} · Textures: ${textures} · Geometries: ${geometries}`;
       if (lastMetrics !== metrics) {
         console.info(metrics);
         lastMetrics = metrics;

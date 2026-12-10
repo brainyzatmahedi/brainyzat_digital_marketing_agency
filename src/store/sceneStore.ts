@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Capabilities, Quality } from "@/lib/capabilities";
 import { sceneMap, type SceneId } from "@/content/sceneMap";
+import type { ServiceSlug } from "@/content/services";
 
 export type SceneTarget = {
   theme: { a: string; b: string };
@@ -18,6 +19,9 @@ type TargetPatch = Omit<Partial<SceneTarget>, "theme" | "pose"> & {
 
 type SceneState = {
   sectionId: SceneId | null;
+  activeService: ServiceSlug | null;
+  hoveredService: ServiceSlug | null;
+  focusedService: ServiceSlug | null;
   progress: number;
   pointer: { x: number; y: number };
   capabilities: Capabilities | null;
@@ -32,6 +36,9 @@ export const defaultTarget: SceneTarget = sceneMap.hero;
 
 export const useSceneStore = create<SceneState>()((set) => ({
   sectionId: null,
+  activeService: null,
+  hoveredService: null,
+  focusedService: null,
   progress: 0,
   pointer: { x: 0, y: 0 },
   capabilities: null,

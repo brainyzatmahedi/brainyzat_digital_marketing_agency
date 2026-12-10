@@ -4,7 +4,7 @@ export const tagline =
 export const ctaLabel = "Let's Talk";
 
 export const navItems = [
-  { label: "Services", href: "https://brainyzat.com/services/" },
+  { label: "Services", href: "/#capabilities" },
   { label: "About", href: "#about" },
   { label: "Blog", href: "#blog" },
   { label: "Contact", href: "#contact" },

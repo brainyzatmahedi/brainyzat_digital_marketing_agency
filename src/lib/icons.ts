@@ -17,22 +17,28 @@ export const icons: Record<IconSet, readonly string[]> = {
     ),
     lineIcon('<path d="m17 11 20 13-20 13z"/>'),
     lineIcon(
+      '<rect x="9" y="11" width="30" height="26" rx="3"/><path d="M9 19h30m-20 0v18m5-12h9m-9 5h6"/>',
+    ),
+    lineIcon(
       '<circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="6" ry="15"/><path d="M9 24h30"/>',
     ),
   ],
   tech: [
     lineIcon('<path d="m16 15-9 9 9 9m16-18 9 9-9 9m-5-22-6 26"/>'),
     lineIcon(
+      '<rect x="13" y="13" width="22" height="22" rx="3"/><path d="M20 20h8v8h-8zM19 8v5m10-5v5m-10 22v5m10-5v5M8 19h5m-5 10h5m22-10h5m-5 10h5"/>',
+    ),
+    lineIcon(
       '<rect x="15" y="8" width="18" height="32" rx="4"/><path d="M21 13h6m-5 22h4"/>',
     ),
     lineIcon(
-      '<rect x="13" y="13" width="22" height="22" rx="3"/><path d="M20 20h8v8h-8zM19 8v5m10-5v5m-10 22v5m10-5v5M8 19h5m-5 10h5m22-10h5m-5 10h5"/>',
+      '<path d="M11 25v-3a13 13 0 0 1 26 0v3m0 5v4a5 5 0 0 1-5 5h-6"/><rect x="9" y="24" width="8" height="10" rx="3"/><rect x="31" y="24" width="8" height="10" rx="3"/>',
     ),
     lineIcon(
       '<rect x="15" y="14" width="18" height="23" rx="9"/><path d="m19 13-3-4m13 4 3-4M9 19l6 4m-6 8 6-3m18-5 6-4m-6 9 6 3m-19-5 3 3 5-7"/>',
     ),
     lineIcon(
-      '<path d="M16 34a7 7 0 1 1 1-14 10 10 0 0 1 19 3 6 6 0 0 1-1 11z"/>',
+      '<path d="m24 9 3.5 11.5L39 24l-11.5 3.5L24 39l-3.5-11.5L9 24l11.5-3.5L24 9zM35 9v8m-4-4h8"/>',
     ),
   ],
   marketing: [
@@ -40,12 +46,16 @@ export const icons: Record<IconSet, readonly string[]> = {
     lineIcon(
       '<path d="M10 21h9l13-8v22l-13-8h-9zm5 6 4 11m18-17 4-3m-4 9 4 3"/>',
     ),
-    lineIcon('<circle cx="21" cy="21" r="11"/><path d="m29 29 10 10"/>'),
+    lineIcon('<path d="M14 9h13l7 7v23H14zM27 9v8h7m-15 6h10m-10 6h10"/>'),
     lineIcon(
       '<rect x="9" y="13" width="30" height="22" rx="4"/><path d="m10 16 14 11 14-11"/>',
     ),
     lineIcon(
       '<rect x="8" y="12" width="32" height="24" rx="6"/><path d="m21 18 9 6-9 6z"/>',
+    ),
+    lineIcon('<circle cx="21" cy="21" r="11"/><path d="m29 29 10 10"/>'),
+    lineIcon(
+      '<path d="M12 24a12 12 0 0 1 20-9l4 4m0-8v8h-8m8 5a12 12 0 0 1-20 9l-4-4m0 8v-8h8"/>',
     ),
   ],
 };

@@ -1,4 +1,6 @@
+import { Capabilities } from "@/components/sections/Capabilities";
 import { ClientMarquee } from "@/components/sections/ClientMarquee";
+import { Process } from "@/components/sections/Process";
 import { ResultCount } from "@/components/sections/ResultCount";
 import { TestimonialCarousel } from "@/components/sections/TestimonialCarousel";
 import { Button } from "@/components/ui/Button";
@@ -9,6 +11,7 @@ import { posts } from "@/content/posts";
 import { contact } from "@/content/site";
 import { stats } from "@/content/stats";
 import { findClientLogo } from "@/lib/brand";
+import "./capabilities.css";
 
 export default function Home() {
   const { hero, about, social, blog, cta } = homepage;
@@ -79,6 +82,9 @@ export default function Home() {
           </div>
         </Container>
       </section>
+
+      <Capabilities />
+      <Process />
 
       <section
         className="scene home-section"

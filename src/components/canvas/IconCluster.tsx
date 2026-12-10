@@ -12,7 +12,9 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { loadIconCanvases, type IconSet } from "@/lib/icons";
+import { getScenePillar, services, type ServiceSlug } from "@/content/services";
 import { useSceneStore } from "@/store/sceneStore";
+import { useCubePicking } from "./useCubePicking";
 
 const sets = ["design", "tech", "marketing"] as const;
 const cubeSize = 0.49;
@@ -39,16 +41,20 @@ export function IconCluster({
 }) {
   const count = high ? 10 : 6;
   const groups = useRef<Array<Group | null>>([]);
+  const cubes = useRef<Array<Mesh | null>>([]);
   const faces = useRef<Array<Mesh | null>>([]);
   const materials = useRef<Array<MeshBasicMaterial | null>>([]);
   const art = useRef(new Map<IconSet, HTMLCanvasElement[]>());
   const active = useRef<IconSet | null>(null);
   const flip = useRef<{ to: IconSet; elapsed: number } | null>(null);
+  const fade = useRef(1);
   const time = useRef(0);
+  const slots = useRef<Array<ServiceSlug | undefined>>([]);
   const invalidate = useThree((state) => state.invalidate);
+  const pick = useCubePicking();
 
   const glass = useMemo(() => {
-    const material = new MeshPhysicalMaterial({
+    const base = new MeshPhysicalMaterial({
       color: "#998cf5",
       opacity: 0.55,
       transparent: true,
@@ -56,8 +62,10 @@ export function IconCluster({
       roughness: 0.15,
       clearcoat: high ? 1 : 0,
       metalness: 0.16,
+      emissive: "#ab8fff",
+      emissiveIntensity: 0,
     });
-    material.onBeforeCompile = (shader) => {
+    base.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
@@ -65,8 +73,14 @@ export function IconCluster({
          totalEmissiveRadiance += vec3(0.11, 0.055, 0.27) * heroRim;`,
       );
     };
-    return material;
-  }, [high]);
+    const materials = Array.from({ length: count }, () => {
+      const instance = base.clone();
+      instance.onBeforeCompile = base.onBeforeCompile;
+      return instance;
+    });
+    base.dispose();
+    return materials;
+  }, [count, high]);
 
   const shared = useMemo(
     () => ({
@@ -76,7 +90,10 @@ export function IconCluster({
     }),
     [],
   );
-  useEffect(() => () => glass.dispose(), [glass]);
+  useEffect(
+    () => () => glass.forEach((material) => material.dispose()),
+    [glass],
+  );
 
   useEffect(() => {
     let live = true;
@@ -104,14 +121,24 @@ export function IconCluster({
     [shared],
   );
 
-  useFrame((_, delta) => {
-    const { current, reducedMotion, sectionId } = useSceneStore.getState();
+  useFrame(({ camera, gl }, delta) => {
+    const { current, reducedMotion, sectionId, focusedService, activeService } =
+      useSceneStore.getState();
+    const pillar = getScenePillar(sectionId);
+    const prioritized = pillar
+      ? services[pillar].items.findIndex(
+          ({ slug }) => slug === (focusedService ?? activeService),
+        )
+      : -1;
+    slots.current.length = count;
     const dt = Math.min(delta, 0.05);
     const quiet = sectionId === "blog" || sectionId === "calm";
     const clock = reducedMotion ? 0 : (time.current += dt * (quiet ? 0.12 : 1));
 
     if (art.current.has(iconSet)) {
       if (reducedMotion || active.current === null) {
+        if (reducedMotion && active.current && active.current !== iconSet)
+          fade.current = 0;
         active.current = iconSet;
         flip.current = null;
       } else if (iconSet !== active.current && !flip.current) {
@@ -124,6 +151,12 @@ export function IconCluster({
       flip.current = null;
     }
     if (active.current) current.iconSet = active.current;
+    if (reducedMotion && fade.current < 1) {
+      fade.current = Math.min(1, fade.current + dt / 0.12);
+      if (fade.current < 1) invalidate();
+    } else if (!reducedMotion) {
+      fade.current = 1;
+    }
 
     function mapFor(name: IconSet, index: number) {
       let textures = shared.textures.get(name);
@@ -141,6 +174,7 @@ export function IconCluster({
     }
 
     for (let i = 0; i < count; i++) {
+      slots.current[i] = undefined;
       const cube = groups.current[i];
       const icon = faces.current[i];
       const material = materials.current[i];
@@ -176,14 +210,35 @@ export function IconCluster({
       if (!active.current) continue;
       const name =
         transition && progress >= 0.5 ? transition.to : current.iconSet;
-      const map = mapFor(name, i);
+      const items = services[name].items;
+      const itemIndex =
+        name === pillar && prioritized >= count && i === count - 1
+          ? prioritized
+          : i % items.length;
+      const map = mapFor(name, itemIndex);
       if (material.map !== map) {
         const hadMap = Boolean(material.map);
         material.map = map;
         if (hadMap !== Boolean(map)) material.needsUpdate = true;
       }
+      material.opacity = fade.current;
       icon.visible = Boolean(map);
+      if (map && name === pillar) slots.current[i] = items[itemIndex].slug;
     }
+
+    const hoveredIndex = pick(
+      camera,
+      gl.domElement,
+      cubes.current,
+      slots.current,
+    );
+    const focusedIndex = focusedService
+      ? slots.current.indexOf(focusedService)
+      : -1;
+    const glowingIndex = focusedIndex >= 0 ? focusedIndex : hoveredIndex;
+    glass.forEach((material, index) => {
+      material.emissiveIntensity = index === glowingIndex ? 0.95 : 0;
+    });
 
     for (const [name, textures] of shared.textures) {
       if (name === active.current || name === flip.current?.to) continue;
@@ -199,7 +254,15 @@ export function IconCluster({
         groups.current[index] = node;
       }}
     >
-      <mesh geometry={shared.box} material={glass} renderOrder={3} />
+      <mesh
+        ref={(node) => {
+          cubes.current[index] = node;
+        }}
+        name={`service-cube-${index}`}
+        geometry={shared.box}
+        material={glass[index]}
+        renderOrder={3}
+      />
       <mesh
         ref={(node) => {
           faces.current[index] = node;
